@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Resume Builder</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 0;
+    }
+    h1 {
+        text-align: center;
+        color: #4A148C;
+        padding: 20px 0;
+    }
+    .container {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 1200px;
+        margin: auto;
+    }
+    .form-section, .preview-section {
+        flex: 1;
+        min-width: 300px;
+        padding: 20px;
+        background: white;
+        margin: 10px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    input, textarea, button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+    button {
+        background: #4A148C;
+        color: white;
+        border: none;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    button:hover {
+        background: #6A1B9A;
+    }
+    .resume {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(10px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+    .resume h2 {
+        margin-bottom: 5px;
+        color: #4A148C;
+    }
+    .add-btn {
+        background: #388E3C;
+    }
+    .add-btn:hover {
+        background: #2E7D32;
+    }
+    @media (max-width: 768px) {
+        .container {
+            flex-direction: column;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h1>Interactive Resume Builder</h1>
+
+<div class="container">
+    <!-- Form Section -->
+    <div class="form-section">
+        <label>Name</label>
+        <input type="text" id="nameInput">
+
+        <label>Email</label>
+        <input type="email" id="emailInput">
+
+        <label>Phone</label>
+        <input type="text" id="phoneInput">
+
+        <label>Profile Summary</label>
+        <textarea id="summaryInput"></textarea>
+
+        <label>Education</label>
+        <div id="educationFields">
+            <input type="text" placeholder="E.g. B.Tech in ECE, KLH University">
+        </div>
+        <button type="button" class="add-btn" onclick="addEducation()">+ Add Education</button>
+
+        <label>Skills</label>
+        <textarea id="skillsInput" placeholder="Separate skills with commas"></textarea>
+
+        <label>Experience</label>
+        <div id="experienceFields">
+            <input type="text" placeholder="E.g. Internship at XYZ Company">
+        </div>
+        <button type="button" class="add-btn" onclick="addExperience()">+ Add Experience</button>
+
+        <button onclick="clearForm()">Clear Form</button>
+        <button onclick="downloadResume()">Download as PDF</button>
+    </div>
+
+    <!-- Resume Preview Section -->
+    <div class="preview-section" id="resumePreview">
+        <div class="resume">
+            <h2 id="namePreview">Your Name</h2>
+            <p id="contactPreview">Email | Phone</p>
+            <h3>Profile Summary</h3>
+            <p id="summaryPreview"></p>
+            <h3>Education</h3>
+            <ul id="educationPreview"></ul>
+            <h3>Skills</h3>
+            <ul id="skillsPreview"></ul>
+            <h3>Experience</h3>
+            <ul id="experiencePreview"></ul>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    const nameInput = document.getElementById("nameInput");
+    const emailInput = document.getElementById("emailInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const summaryInput = document.getElementById("summaryInput");
+    const skillsInput = document.getElementById("skillsInput");
+
+    function updatePreview() {
+        document.getElementById("namePreview").innerText = nameInput.value || "Your Name";
+        document.getElementById("contactPreview").innerText =
+            (emailInput.value || "Email") + " | " + (phoneInput.value || "Phone");
+        document.getElementById("summaryPreview").innerText = summaryInput.value;
+
+        const skillsList = skillsInput.value.split(",").map(skill => skill.trim());
+        const skillsPreview = document.getElementById("skillsPreview");
+        skillsPreview.innerHTML = "";
+        skillsList.forEach(skill => {
+            if(skill) {
+                const li = document.createElement("li");
+                li.innerText = skill;
+                skillsPreview.appendChild(li);
+            }
+        });
+
+        const eduFields = document.querySelectorAll("#educationFields input");
+        const eduPreview = document.getElementById("educationPreview");
+        eduPreview.innerHTML = "";
+        eduFields.forEach(field => {
+            if(field.value) {
+                const li = document.createElement("li");
+                li.innerText = field.value;
+                eduPreview.appendChild(li);
+            }
+        });
+
+        const expFields = document.querySelectorAll("#experienceFields input");
+        const expPreview = document.getElementById("experiencePreview");
+        expPreview.innerHTML = "";
+        expFields.forEach(field => {
+            if(field.value) {
+                const li = document.createElement("li");
+                li.innerText = field.value;
+                expPreview.appendChild(li);
+            }
+        });
+    }
+
+    function addEducation() {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "E.g. B.Tech in ECE, KLH University";
+        input.addEventListener("input", updatePreview);
+        document.getElementById("educationFields").appendChild(input);
+    }
+
+    function addExperience() {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "E.g. Internship at XYZ Company";
+        input.addEventListener("input", updatePreview);
+        document.getElementById("experienceFields").appendChild(input);
+    }
+
+    document.querySelectorAll("input, textarea").forEach(el => {
+        el.addEventListener("input", updatePreview);
+    });
+
+    function clearForm() {
+        document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+        updatePreview();
+    }
+
+    function downloadResume() {
+        const element = document.getElementById("resumePreview");
+        html2pdf().from(element).save("Resume.pdf");
+    }
+
+    updatePreview();
+</script>
+
+</body>
+</html>
